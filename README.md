@@ -78,7 +78,7 @@ apiInstance.interceptors.request.use((config) => {
 | Функция | Путь | Токен |
 |---|---|---|
 | `getItems()` | `/items` | не нужен |
-| `getStats()` | `/stats` | не нужен |
+| `getItems()` | `/stats` | не нужен |
 | `getItem(id)` | `/items/${id}` | не нужен |
 | `getItemBids(id)` | `/items/${id}/bids` | не нужен |
 | `getMyBids()` | `/bids/my` | нужен (добавляется interceptor) |
