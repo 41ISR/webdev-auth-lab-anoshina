@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useUserStore } from '../store/useUserStore'
 
 const Logout = () => {
-    const clearSession = useUserStore((s) => s.clearSession)
+    const clearSession = useUserStore((state) => state.clearSession)
     const navigate = useNavigate()
 
     useEffect(() => {

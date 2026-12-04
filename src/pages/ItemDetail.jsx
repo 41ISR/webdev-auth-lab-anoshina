@@ -7,10 +7,13 @@ import { getErrorMessage } from '../utils/getErrorMessage'
 
 const ItemDetail = () => {
     const { id } = useParams()
+    const session = useUserStore((state) => state.session)
+    const navigate = useNavigate()
+    const getItems = useItemStore((state) => state.getItems)
+
     const [item, setItem] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState(null)
-
     const [bids, setBids] = useState([])
 
     const loadBids = useCallback(async () => {
@@ -28,7 +31,7 @@ const ItemDetail = () => {
             .then((data) => setItem(data))
             .catch((err) => setError(getErrorMessage(err)))
             .finally(() => setIsLoading(false))
-    }, [id])
+    }, [id, loadBids])
 
     const handleBid = async (e) => {
         e.preventDefault()
@@ -44,10 +47,19 @@ const ItemDetail = () => {
         } catch (err) {
             setError(getErrorMessage(err))
         }
+
+        const handelDelete = async () => {  
+            try {
+                await api.deleteitems(id)
+                await getItems()
+                navigate("/")
+            } catch (err) {
+                setError(getErrorMessage(err))
+            }
+        }
     }
-
     if (isLoading) return <div className="container">Загрузка...</div>
-
+    const UserItem=session?.user?.id === item.userId
 
     return (
         <div className="container">
@@ -91,21 +103,22 @@ const ItemDetail = () => {
                             <div className="highest-bid">
                                 {item.highestBid ? `Текущая ставка: ${item.highestBid}` : "Нет ставок"}
                             </div>
-                             {error && <div className="alert alert-error active">{error}</div>}
-
-                            <form className="bid-form" onSubmit={handleBid}>
-                                <Input
-                                    type="number"
-                                    name="bidInput"
-                                    className="bid-input"
-                                    placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
-                                    min={item.highestBid ?? item.price}
-                                    step="100"
-                                />
-                                <Button type="submit" className="btn-bid">
-                                    Сделать ставку
-                                </Button>
-                            </form>
+                            {error && <div className="alert alert-error active">{error}</div>}
+                            {UserItem ? (<Button className="bth-delete" onClick={handelDelete}>Удалить товар</Button>):(
+                                <form className="bid-form" onSubmit={handleBid}>
+                                    <Input
+                                        type="number"
+                                        name="bidInput"
+                                        className="bid-input"
+                                        placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
+                                        min={item.highestBid ?? item.price}
+                                        step="100"
+                                    />
+                                    <Button type="submit" className="btn-bid">
+                                        Сделать ставку
+                                    </Button>
+                                </form>
+                            )} 
                         </div>
                     </div>
                 </div>
@@ -120,13 +133,16 @@ const ItemDetail = () => {
                         {bids.map((bid, index) => (
                             <div key={index} className={`bid-item ${index === 0 ? 'highest-bid-item' : ''}`}>
                              <div className="bid-user">
-                                <div className="bid-avatar">JD</div>
+                                <div className="bid-avatar">{bid.username.slice(0, 2).toUpperCase()}</div>
                                 <div className="bid-details">
-                                    <span className="bid-username">john_doe</span>
-                                    <span className="bid-time">5 часов назад</span>
+                                    <span className="bid-username">{bid.username}</span>
+                                    <span className="bid-time">{new Date(bid.createdAt).toLocaleString('ru-RU')}</span>
                                 </div>
+                                {index === 0 && (
+                                     <span className="highest-badge"> 🏆 Лидирует</span>
+                                )}
                             </div>
-                            <div className="bid-amount">68 000 ₽</div>
+                            <div className="bid-amount">{bid.amount} ₽</div>
                         </div>
                         ))}
                     </div>

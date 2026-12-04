@@ -4,8 +4,8 @@ import api from '../api/api'
 import { useItemStore } from '../store/useItemStore'
 
 const ItemsList = () => {
-     const items = useItemStore((s) => s.items)
-    const getItems = useItemStore((s) => s.getItems)
+     const items = useItemStore((state) => state.items)
+    const getItems = useItemStore((state) => state.getItems)
     const [stats, setStats] = useState(null)
 
     useEffect(() => {

@@ -7,7 +7,7 @@ import { useUserStore } from '../store/useUserStore'
 import { getErrorMessage } from '../utils/getErrorMessage'
 
 const Login = () => {
-    const setSession = useUserStore((s) => s.setSession)
+    const setSession = useUserStore((state) => state.setSession)
     const navigate = useNavigate()
     const [error, setError] = useState('')
 
