@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 const ItemCard = ({ id, item }) => {
     return (
         <Link to={`/item/${id}`} className="item-card">
-            <img src={item.imegeUrl} 
+            <img src={item.imageUrl} 
             alt ={item.title}
             className="item-image" 
             />
