@@ -1,9 +1,11 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate} from 'react-router-dom'
 import Input from '../components/Input'
 import Button from '../components/Button'
 import { useCallback, useEffect, useState } from 'react'
 import api from '../api/api'
 import { getErrorMessage } from '../utils/getErrorMessage'
+import { useUserStore } from '../store/useUserStore'
+import { useItemStore } from '../store/useItemStore'
 
 const ItemDetail = () => {
     const { id } = useParams()
@@ -25,7 +27,7 @@ const ItemDetail = () => {
         }
     }, [id])
 
-      useEffect(() => {
+    useEffect(() => {
         loadBids()
         api.getItem(id)
             .then((data) => setItem(data))
@@ -41,23 +43,26 @@ const ItemDetail = () => {
         const amount = Number(form.bidInput.value)
 
         try {
-            await api.makeBid({ id, amount })
+            await api.createBid({ id, amount })
             form.reset()
             await loadBids()
+            const updatedItem = await api.getItem(id)
+            setItem(updatedItem)
         } catch (err) {
             setError(getErrorMessage(err))
         }
+    }
 
-        const handelDelete = async () => {  
-            try {
-                await api.deleteitems(id)
-                await getItems()
-                navigate("/")
-            } catch (err) {
-                setError(getErrorMessage(err))
-            }
+    const handleDelete = async () => {  
+        try {
+            await api.deleteItems(id)
+            await getItems()
+            navigate("/")
+        } catch (err) {
+            setError(getErrorMessage(err))
         }
     }
+    
     if (isLoading) return <div className="container">Загрузка...</div>
     const UserItem=session?.user?.id === item.userId
 
@@ -104,7 +109,7 @@ const ItemDetail = () => {
                                 {item.highestBid ? `Текущая ставка: ${item.highestBid}` : "Нет ставок"}
                             </div>
                             {error && <div className="alert alert-error active">{error}</div>}
-                            {UserItem ? (<Button className="bth-delete" onClick={handelDelete}>Удалить товар</Button>):(
+                            {UserItem ? (<Button className="btn-delete" onClick={handleDelete}>Удалить товар</Button>):(
                                 <form className="bid-form" onSubmit={handleBid}>
                                     <Input
                                         type="number"

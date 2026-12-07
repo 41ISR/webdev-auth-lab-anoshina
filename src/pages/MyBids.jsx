@@ -8,7 +8,7 @@ const MyBids = () => {
     useEffect(() => {
         api.getMyBids()
         .then((data) => setBids(data))
-        .catch((err) => setError(getErrorMessage(err)))
+        .catch((err) =>  console.error(err))
      }, [])
 
     const winningCount = bids.filter((bid) => bid.isWinning).length
@@ -16,7 +16,6 @@ const MyBids = () => {
 
     return (
         <div className="container">
-
             <div className="page-header">
                 <h1>Мои ставки</h1>
                 <p className="page-subtitle">История ваших ставок на товары</p>
@@ -39,28 +38,29 @@ const MyBids = () => {
 
             <div className="bids-list">
                 {bids.map((bid) => (
-                    <div key={bid.id}  />
-
-
-                    
+                    <div
+                        key={bid.id}
+                        className="bid-item"
+                    >                 
+                        <div className="bid-item-content">
+                            <div className="bid-item-header">
+                                <Link to={`/item/${bid.itemId}`} className="bid-item-title">{bid.itemTitle}</Link>
+                                {bid.isWinning ? (
+                                    <span className="winning-badge">🏆 Лидирую</span>
+                                ) : (
+                                    <span className="outbid-badge">Перебита</span>
+                                )}
+                            </div>
+                            <div className="bid-item-meta">
+                                <span>⏰ {new Date(bid.createdAt).toLocaleString("ru-RU")}</span>
+                            </div>
+                        </div>
+                        <div className="bid-item-amount">
+                            <span className="bid-amount">{bid.amount} ₽</span>
+                            <span className="bid-status">Моя ставка</span>
+                        </div>
+                    </div>
                 ))}
-
-                <div className="bid-item winning">
-                    
-                    <div className="bid-item-content">
-                        <div className="bid-item-header">
-                            <a href="/items/1" className="bid-item-title">Ноутбук Dell XPS 15</a>
-                            <span className="winning-badge">🏆 Лидирую</span>
-                        </div>
-                        <div className="bid-item-meta">
-                            <span>⏰ {new Date(item.createdAt).toLocaleString("ru-RU")}</span>
-                        </div>
-                    </div>
-                    <div className="bid-item-amount">
-                        <span className="bid-amount">{bid.amount} ₽</span>
-                        <span className="bid-status">Моя ставка</span>
-                    </div>
-                </div>
             </div>
         </div>
     )
